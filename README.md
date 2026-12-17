@@ -45,7 +45,9 @@ Se implementó un endpoint serverless mediante Vercel Functions que utiliza AWS 
 
 El endpoint valida la autenticación del usuario, los datos recibidos y el límite de solicitudes antes de intentar enviar un correo.
 
-**Estado:** la integración está desarrollada, pero la cuenta de AWS se encuentra suspendida por un proceso de verificación pendiente. Por ese motivo, el envío real de correos todavía no está disponible para su validación en producción.
+**Estado:** la integración está desarrollada, pero mi cuenta de AWS se encuentra suspendida por un proceso de verificación pendiente. Por ese motivo, el envío real de correos todavía no está disponible para su validación en producción. 
+
+El equipo de amazon dijo que tardaria 24 horas en resolverse y queda al pendiente la comprobacion
 
 ## Estructura del proyecto
 
@@ -97,7 +99,7 @@ task-manager/
 Clonar el repositorio:
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/verdun-juank/ProyectoM4_VerdunJuan
 ```
 
 Ingresar a la carpeta:
@@ -204,7 +206,7 @@ El proyecto está preparado para desplegarse en Vercel.
 
 Antes del despliegue será necesario configurar las variables de entorno correspondientes en el panel de Vercel.
 
-**URL de producción:** pendiente de despliegue.
+**URL de producción:** https://proyectom4verdunjuan.vercel.app
 
 ## Uso de inteligencia artificial durante el desarrollo
 
