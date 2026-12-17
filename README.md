@@ -41,13 +41,7 @@ Aplicación web para organizar y administrar tareas personales. Permite crear un
 - Límite de cinco solicitudes por usuario cada minuto en el endpoint de correo.
 
 ### Envío de correos
-Se implementó un endpoint serverless mediante Vercel Functions que utiliza AWS SES para enviar correos de prueba.
-
-El endpoint valida la autenticación del usuario, los datos recibidos y el límite de solicitudes antes de intentar enviar un correo.
-
-**Estado:** la integración está desarrollada, pero mi cuenta de AWS se encuentra suspendida por un proceso de verificación pendiente. Por ese motivo, el envío real de correos todavía no está disponible para su validación en producción. 
-
-El equipo de amazon dijo que tardaria 24 horas en resolverse y queda al pendiente la comprobacion
+**Estado:** la integración con AWS SES está desarrollada. Sin embargo, mi cuenta de AWS se encuentra temporalmente suspendida debido a un proceso de verificación pendiente. El equipo de soporte de AWS informó que la resolución podría demorar aproximadamente 24 horas. Por este motivo, el envío real de correos queda pendiente de validación en producción.
 
 ## Estructura del proyecto
 
