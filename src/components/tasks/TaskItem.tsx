@@ -76,22 +76,10 @@ export function TaskItem({
   }
 
   return (
-    <li>
-      <label>
-        <input
-          type="checkbox"
-          checked={task.completed}
-          onChange={(event) =>
-            onToggle(task.id, event.target.checked)
-          }
-        />
-
-        {task.completed ? 'Completada' : 'Pendiente'}
-      </label>
-
+    <li className={`task-item ${task.completed ? 'task-completed' : ''}`}>
       {editing ? (
         <form onSubmit={handleEdit}>
-          <div>
+          <div className="form-group">
             <label htmlFor={`title-${task.id}`}>Título</label>
             <input
               id={`title-${task.id}`}
@@ -103,7 +91,7 @@ export function TaskItem({
             />
           </div>
 
-          <div>
+          <div className="form-group">
             <label htmlFor={`description-${task.id}`}>
               Descripción
             </label>
@@ -115,43 +103,61 @@ export function TaskItem({
             />
           </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Guardando...' : 'Guardar cambios'}
-          </button>
+          <div className="task-actions">
+            <button type="submit" disabled={loading}>
+              {loading ? 'Guardando...' : 'Guardar cambios'}
+            </button>
 
-          <button
-            type="button"
-            onClick={cancelEdit}
-            disabled={loading}
-          >
-            Cancelar
-          </button>
+            <button
+              type="button"
+              className="button-danger"
+              onClick={cancelEdit}
+              disabled={loading}
+            >
+              Cancelar
+            </button>
+          </div>
         </form>
       ) : (
         <>
+          <label className="task-status">
+            <input
+              type="checkbox"
+              checked={task.completed}
+              onChange={(event) =>
+                onToggle(task.id, event.target.checked)
+              }
+            />
+
+            {task.completed ? 'Completada' : 'Pendiente'}
+          </label>
+
           <h3>{task.title}</h3>
 
           {task.description && <p>{task.description}</p>}
 
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            disabled={loading}
-          >
-            Editar
-          </button>
+          <div className="task-actions">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              disabled={loading}
+            >
+              Editar
+            </button>
 
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={loading}
-          >
-            {loading ? 'Procesando...' : 'Eliminar'}
-          </button>
+            <button
+              type="button"
+              className="button-danger"
+              onClick={handleDelete}
+              disabled={loading}
+            >
+              {loading ? 'Procesando...' : 'Eliminar'}
+            </button>
+          </div>
         </>
       )}
 
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="feedback-error" role="alert">{error}</p>}
     </li>
   );
 }

@@ -1,11 +1,10 @@
-
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAuth } from './useAuth';
 
 import {
   createTask,
-  getTasks,
+  subscribeToTasks,
   updateTask,
   toggleTaskCompleted,
   deleteTask,
@@ -24,36 +23,36 @@ export function useTasks() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadTasks = useCallback(async () => {
+  useEffect(() => {
     if (!user) {
       setTasks([]);
       setLoading(false);
+      setError('');
       return;
     }
 
-    try {
-      setError('');
-      setLoading(true);
+    setLoading(true);
+    setError('');
 
-      const userTasks = await getTasks(user.uid);
+    const unsubscribe = subscribeToTasks(
+      user.uid,
+      (userTasks) => {
+        setTasks(userTasks);
+        setLoading(false);
+      },
+      () => {
+        setError('No se pudieron cargar las tareas.');
+        setLoading(false);
+      }
+    );
 
-      setTasks(userTasks);
-    } catch {
-      setError('No se pudieron cargar las tareas.');
-    } finally {
-      setLoading(false);
-    }
+    return () => unsubscribe();
   }, [user]);
-
-  useEffect(() => {
-    void loadTasks();
-  }, [loadTasks]);
 
   async function addTask(data: CreateTaskData): Promise<void> {
     if (!user) return;
 
     await createTask(user.uid, data);
-    await loadTasks();
   }
 
   async function editTask(
@@ -63,7 +62,6 @@ export function useTasks() {
     if (!user) return;
 
     await updateTask(user.uid, taskId, data);
-    await loadTasks();
   }
 
   async function completeTask(
@@ -73,14 +71,12 @@ export function useTasks() {
     if (!user) return;
 
     await toggleTaskCompleted(user.uid, taskId, completed);
-    await loadTasks();
   }
 
   async function removeTask(taskId: string): Promise<void> {
     if (!user) return;
 
     await deleteTask(user.uid, taskId);
-    await loadTasks();
   }
 
   return {
@@ -91,6 +87,5 @@ export function useTasks() {
     editTask,
     completeTask,
     removeTask,
-    refreshTasks: loadTasks,
   };
 }

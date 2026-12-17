@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from 'react';
 
 import type { CreateTaskData } from '../../types/task';
@@ -40,38 +39,51 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Nueva tarea</h2>
-
+    <>
       <div>
-        <label htmlFor="task-title">Título</label>
-        <input
-          id="task-title"
-          type="text"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="Ej: Terminar proyecto"
-          maxLength={100}
-          required
-        />
+        <h2>Nueva tarea</h2>
+        <p>Organizá tus actividades y mantené todo bajo control.</p>
       </div>
 
-      <div>
-        <label htmlFor="task-description">Descripción</label>
-        <textarea
-          id="task-description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="Detalles de la tarea..."
-          maxLength={1000}
-        />
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label htmlFor="task-title">Título</label>
+          <input
+            id="task-title"
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Ej: Terminar proyecto"
+            maxLength={100}
+            required
+          />
+        </div>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Creando...' : 'Agregar tarea'}
-      </button>
+        <div className="form-group">
+          <label htmlFor="task-description">Descripción</label>
+          <textarea
+            id="task-description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Agregá algunos detalles sobre tu tarea..."
+            maxLength={1000}
+          />
+        </div>
 
-      {error && <p role="alert">{error}</p>}
-    </form>
+        <button
+          type="submit"
+          className="button-primary"
+          disabled={loading}
+        >
+          {loading ? 'Creando tarea...' : 'Agregar tarea'}
+        </button>
+
+        {error && (
+          <p className="feedback-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+    </>
   );
 }

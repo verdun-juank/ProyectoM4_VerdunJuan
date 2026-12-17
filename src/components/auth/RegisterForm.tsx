@@ -1,6 +1,6 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { registerUser } from '../../features/auth/authService';
 
 export function RegisterForm() {
@@ -9,12 +9,11 @@ export function RegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
 
     if (password !== confirmPassword) {
       setError('Las contraseñas no coinciden.');
@@ -28,27 +27,22 @@ export function RegisterForm() {
 
     try {
       setLoading(true);
-      await registerUser(email, password);
-      navigate('/tasks');
-    } catch (error) {
-      if (error instanceof Error && 'code' in error) {
-        const firebaseError = error as { code: string };
+      setError('');
 
-        switch (firebaseError.code) {
-          case 'auth/email-already-in-use':
-            setError('Este correo ya está registrado.');
-            break;
-          case 'auth/invalid-email':
-            setError('El correo electrónico no es válido.');
-            break;
-          case 'auth/weak-password':
-            setError('La contraseña es demasiado débil.');
-            break;
-          default:
-            setError('No se pudo crear la cuenta. Inténtalo nuevamente.');
-        }
+      await registerUser(email, password);
+
+      navigate('/tasks', { replace: true });
+    } catch (error) {
+      const errorCode = (error as { code?: string }).code;
+
+      if (errorCode === 'auth/email-already-in-use') {
+        setError('Este correo electrónico ya está registrado.');
+      } else if (errorCode === 'auth/invalid-email') {
+        setError('Ingresá un correo electrónico válido.');
+      } else if (errorCode === 'auth/weak-password') {
+        setError('La contraseña es demasiado débil.');
       } else {
-        setError('Ocurrió un error inesperado.');
+        setError('No se pudo crear la cuenta. Intentá nuevamente.');
       }
     } finally {
       setLoading(false);
@@ -56,41 +50,66 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Crear cuenta</h2>
+    <section className="auth-container">
+      <h1>Crear cuenta</h1>
+      <p>Registrate para comenzar a organizar tus tareas.</p>
 
-      <label htmlFor="email">Correo electrónico</label>
-      <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label htmlFor="register-email">Correo electrónico</label>
+          <input
+            id="register-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="tu@email.com"
+            autoComplete="email"
+            required
+          />
+        </div>
 
-      <label htmlFor="password">Contraseña</label>
-      <input
-        id="password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
+        <div className="form-group">
+          <label htmlFor="register-password">Contraseña</label>
+          <input
+            id="register-password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Mínimo 6 caracteres"
+            autoComplete="new-password"
+            required
+          />
+        </div>
 
-      <label htmlFor="confirmPassword">Confirmar contraseña</label>
-      <input
-        id="confirmPassword"
-        type="password"
-        value={confirmPassword}
-        onChange={(event) => setConfirmPassword(event.target.value)}
-        required
-      />
+        <div className="form-group">
+          <label htmlFor="register-confirm-password">
+            Confirmar contraseña
+          </label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder="Repetí tu contraseña"
+            autoComplete="new-password"
+            required
+          />
+        </div>
 
-      {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={loading}>
+          {loading ? 'Creando cuenta...' : 'Registrarme'}
+        </button>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Creando cuenta...' : 'Registrarse'}
-      </button>
-    </form>
+        {error && (
+          <p className="feedback-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      <Link to="/login" className="auth-link">
+        ¿Ya tenés una cuenta? Iniciá sesión
+      </Link>
+    </section>
   );
 }

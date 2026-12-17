@@ -8,6 +8,7 @@ import {
   serverTimestamp,
   query,
   orderBy,
+  onSnapshot,
   type Timestamp,
 } from 'firebase/firestore';
 
@@ -59,6 +60,39 @@ export async function getTasks(userId: string): Promise<Task[]> {
       updatedAt: data.updatedAt as Timestamp,
     };
   });
+}
+
+export function subscribeToTasks(
+  userId: string,
+  onTasksChange: (tasks: Task[]) => void,
+  onError: (error: Error) => void
+): () => void {
+  const tasksQuery = query(
+    tasksCollection(userId),
+    orderBy('createdAt', 'desc')
+  );
+
+  return onSnapshot(
+    tasksQuery,
+    (snapshot) => {
+      const userTasks = snapshot.docs.map((document) => {
+        const data = document.data();
+
+        return {
+          id: document.id,
+          userId,
+          title: data.title as string,
+          description: data.description as string,
+          completed: data.completed as boolean,
+          createdAt: data.createdAt as Timestamp,
+          updatedAt: data.updatedAt as Timestamp,
+        };
+      });
+
+      onTasksChange(userTasks);
+    },
+    onError
+  );
 }
 
 export async function updateTask(

@@ -1,6 +1,6 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../../features/auth/authService';
 
 export function LoginForm() {
@@ -8,34 +8,30 @@ export function LoginForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
 
     try {
       setLoading(true);
-      await loginUser(email, password);
-      navigate('/tasks');
-    } catch (error) {
-      const code = (error as { code?: string }).code;
+      setError('');
 
-      switch (code) {
-        case 'auth/invalid-credential':
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
-          setError('Correo o contraseña incorrectos.');
-          break;
-        case 'auth/invalid-email':
-          setError('El correo electrónico no es válido.');
-          break;
-        case 'auth/too-many-requests':
-          setError('Demasiados intentos. Inténtalo más tarde.');
-          break;
-        default:
-          setError('No se pudo iniciar sesión. Inténtalo nuevamente.');
+      await loginUser(email, password);
+
+      navigate('/tasks', { replace: true });
+    } catch (error) {
+      const errorCode = (error as { code?: string }).code;
+
+      if (errorCode === 'auth/invalid-credential') {
+        setError('El correo o la contraseña son incorrectos.');
+      } else if (errorCode === 'auth/invalid-email') {
+        setError('Ingresá un correo electrónico válido.');
+      } else if (errorCode === 'auth/too-many-requests') {
+        setError('Demasiados intentos. Intentá más tarde.');
+      } else {
+        setError('No se pudo iniciar sesión. Intentá nuevamente.');
       }
     } finally {
       setLoading(false);
@@ -43,32 +39,51 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Iniciar sesión</h2>
+    <section className="auth-container">
+      <h1>Bienvenido</h1>
+      <p>Iniciá sesión para administrar tus tareas.</p>
 
-      <label htmlFor="email">Correo electrónico</label>
-      <input
-        id="email"
-        type="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label htmlFor="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="tu@email.com"
+            autoComplete="email"
+            required
+          />
+        </div>
 
-      <label htmlFor="password">Contraseña</label>
-      <input
-        id="password"
-        type="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
+        <div className="form-group">
+          <label htmlFor="login-password">Contraseña</label>
+          <input
+            id="login-password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Ingresá tu contraseña"
+            autoComplete="current-password"
+            required
+          />
+        </div>
 
-      {error && <p role="alert">{error}</p>}
+        <button type="submit" disabled={loading}>
+          {loading ? 'Ingresando...' : 'Iniciar sesión'}
+        </button>
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Ingresando...' : 'Iniciar sesión'}
-      </button>
-    </form>
+        {error && (
+          <p className="feedback-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      <Link to="/register" className="auth-link">
+        ¿No tenés una cuenta? Registrate
+      </Link>
+    </section>
   );
 }

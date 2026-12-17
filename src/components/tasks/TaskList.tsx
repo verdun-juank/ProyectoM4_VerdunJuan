@@ -25,7 +25,7 @@ export function TaskList({
     <section>
       <h2>Mis tareas</h2>
 
-      <ul>
+      <ul className="task-list">
         {tasks.map((task) => (
           <TaskItem
             key={task.id}
